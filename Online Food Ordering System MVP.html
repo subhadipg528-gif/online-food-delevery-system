@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickBite — Online Food Ordering System MVP</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    html, body { overflow-x: hidden; background-color: #f8fafc; }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Smooth animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-fade-in { animation: fadeInUp 0.25s ease-out both; }
+    .animate-slide-in { animation: slideInRight 0.25s ease-out both; }
+    .animate-pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-2.5 gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h18M5 13a7 7 0 0114 0M12 4v2m-7 9h14l-1.5 5h-11L5 15z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none">QuickBite</h1>
+            <p class="text-[11px] font-medium text-slate-500 leading-tight hidden sm:block">Online Food Ordering MVP</p>
+          </div>
+        </div>
+
+        <!-- Role Switcher Tabs -->
+        <nav aria-label="Role Switcher" class="flex items-center bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto max-w-full order-3 md:order-2 w-full md:w-auto">
+          <button data-role="customer" class="role-btn flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            Customer
+          </button>
+          <button data-role="restaurant" class="role-btn flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+            Restaurant
+          </button>
+          <button data-role="delivery" class="role-btn flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+            Delivery
+          </button>
+          <button data-role="admin" class="role-btn flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Admin
+          </button>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2 order-2 md:order-3">
+          <button id="resetDemoBtn" title="Reset sample demo data" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
+            Reset Data
+          </button>
+          <button id="cartToggleBtn" class="relative flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span>Cart</span>
+            <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-white text-orange-600 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <main id="appRoot" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+    <!-- Dynamic Role Views Rendered Here -->
+  </main>
+
+  <!-- ==================== CART DRAWER ==================== -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-[2px]">
+    <div id="cartDrawerPanel" class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col animate-slide-in">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Your Cart</h2>
+          <p id="cartRestName" class="text-xs text-slate-500">Add dishes to get started</p>
+        </div>
+        <button id="closeCartBtn" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <!-- Cart Content -->
+      <div id="cartDrawerBody" class="flex-1 overflow-y-auto px-5 py-4 space-y-4"></div>
+      <!-- Footer Checkout -->
+      <div id="cartDrawerFooter" class="border-t border-slate-200 bg-slate-50 px-5 py-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DISH CUSTOMIZATION MODAL ==================== -->
+  <div id="customModalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="customModalContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in">
+      <!-- Rendered dynamically -->
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>QuickBite MVP &bull; State persisted locally in <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">localStorage</code></p>
+      <p>Demo Coupons: <span class="font-semibold text-orange-600">WELCOME20</span> (20% off) &bull; <span class="font-semibold text-orange-600">SAVE50</span> (&#8377;50 off)</p>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'quickbite_mvp_state_v1';
+
+      // -------------------- SEED DATA --------------------
+      function getInitialState() {
+        return {
+          role: 'customer',
+          customerTab: 'browse', // 'browse' | 'orders'
+          restaurantTab: 'orders', // 'orders' | 'menu'
+          selectedRestaurantId: 'rest_1',
+          filters: {
+            search: '',
+            cuisine: 'All',
+            minRating: 0,
+            maxPrice: 1000
+          },
+          restaurants: [
+            {
+              id: 'rest_1',
+              name: 'Spice Route Kitchen',
+              cuisine: 'Indian',
+              rating: 4.6,
+              deliveryTime: '25-35 min',
+              costForTwo: 550,
+              accent: 'from-orange-500 to-amber-500',
+              isOpen: true
+            },
+            {
+              id: 'rest_2',
+              name: 'Dragon Wok Express',
+              cuisine: 'Chinese',
+              rating: 4.4,
+              deliveryTime: '20-30 min',
+              costForTwo: 480,
+              accent: 'from-rose-500 to-red-600',
+              isOpen: true
+            },
+            {
+              id: 'rest_3',
+              name: 'BurgerCraft Bistro',
+              cuisine: 'Fast Food',
+              rating: 4.5,
+              deliveryTime: '20-25 min',
+              costForTwo: 420,
+              accent: 'from-amber-500 to-yellow-500',
+              isOpen: true
+            },
+            {
+              id: 'rest_4',
+              name: 'Velvet Crumb Bakery',
+              cuisine: 'Desserts',
+              rating: 4.8,
+              deliveryTime: '15-25 min',
+              costForTwo: 350,
+              accent: 'from-pink-500 to-purple-500',
+              isOpen: true
+            }
+          ],
+          menuItems: [
+            // Indian
+            {
+              id: 'm1', restaurantId: 'rest_1', name: 'Butter Chicken Masala',
+              description: 'Tender chicken simmered in rich tomato, butter, and aromatic cashew gravy.',
+              price: 320, rating: 4.7, veg: false, available: true, category: 'Main Course',
+              addons: [{ name: 'Butter Naan (2 pcs)', price: 60 }, { name: 'Extra Gravy', price: 40 }, { name: 'Raita', price: 35 }]
+            },
+            {
+              id: 'm2', restaurantId: 'rest_1', name: 'Paneer Tikka Biryani',
+              description: 'Fragrant basmati rice layered with smoky charred paneer and saffron.',
+              price: 270, rating: 4.5, veg: true, available: true, category: 'Biryani',
+              addons: [{ name: 'Mirchi ka Salan', price: 35 }, { name: 'Boondi Raita', price: 30 }, { name: 'Extra Paneer', price: 55 }]
+            },
+            {
+              id: 'm3', restaurantId: 'rest_1', name: 'Garlic Naan Platter',
+              description: 'Fluffy tandoor-baked garlic naans served with dal makhani.',
+              price: 210, rating: 4.4, veg: true, available: true, category: 'Breads & Combos',
+              addons: [{ name: 'Extra Butter', price: 20 }, { name: 'Pickled Onions', price: 15 }]
+            },
+            // Chinese
+            {
+              id: 'm4', restaurantId: 'rest_2', name: 'Schezwan Hakka Noodles',
+              description: 'Wok-tossed noodles with crisp bell peppers, cabbage, and fiery house schezwan sauce.',
+              price: 220, rating: 4.4, veg: true, available: true, category: 'Noodles',
+              addons: [{ name: 'Chilli Oil', price: 25 }, { name: 'Extra Veggies', price: 40 }]
+            },
+            {
+              id: 'm5', restaurantId: 'rest_2', name: 'Crispy Chilli Chicken',
+              description: 'Golden-fried chicken tossed with garlic, green chillies, and soy glaze.',
+              price: 290, rating: 4.6, veg: false, available: true, category: 'Starters',
+              addons: [{ name: 'Fried Rice Side', price: 90 }, { name: 'Dip Trio', price: 30 }]
+            },
+            {
+              id: 'm6', restaurantId: 'rest_2', name: 'Steamed Veg Dimsum (6 pcs)',
+              description: 'Delicate dumplings stuffed with finely chopped mushrooms, cabbage, and ginger.',
+              price: 185, rating: 4.3, veg: true, available: true, category: 'Starters',
+              addons: [{ name: 'Spicy Peanut Sauce', price: 25 }]
+            },
+            // Fast Food
+            {
+              id: 'm7', restaurantId: 'rest_3', name: 'Classic Smash Cheeseburger',
+              description: 'Double seared patty with melted cheddar, caramelized onions, and house sauce.',
+              price: 240, rating: 4.6, veg: false, available: true, category: 'Burgers',
+              addons: [{ name: 'Peri-Peri Fries', price: 85 }, { name: 'Extra Cheese Slice', price: 35 }]
+            },
+            {
+              id: 'm8', restaurantId: 'rest_3', name: 'Crispy Paneer Crunch Burger',
+              description: 'Spiced golden paneer fillet with jalapenos, lettuce, and smoky chipotle mayo.',
+              price: 199, rating: 4.4, veg: true, available: true, category: 'Burgers',
+              addons: [{ name: 'Loaded Fries', price: 95 }, { name: 'Cold Coffee', price: 75 }]
+            },
+            {
+              id: 'm9', restaurantId: 'rest_3', name: 'Cheesy Loaded Fries',
+              description: 'Crispy crinkle-cut fries smothered in jalapeno cheese sauce and herbs.',
+              price: 150, rating: 4.3, veg: true, available: true, category: 'Sides',
+              addons: [{ name: 'Chipotle Dip', price: 25 }]
+            },
+            // Desserts
+            {
+              id: 'm10', restaurantId: 'rest_4', name: 'Belgian Chocolate Lava Cake',
+              description: 'Warm dark chocolate sponge with a molten fudge center.',
+              price: 180, rating: 4.9, veg: true, available: true, category: 'Cakes',
+              addons: [{ name: 'Vanilla Ice Cream Scoop', price: 50 }, { name: 'Choco Chips', price: 25 }]
+            },
+            {
+              id: 'm11', restaurantId: 'rest_4', name: 'Tiramisu Jar',
+              description: 'Espresso-soaked sponge layered with whipped mascarpone and cocoa dust.',
+              price: 210, rating: 4.7, veg: true, available: true, category: 'Jars',
+              addons: [{ name: 'Caramel Drizzle', price: 25 }]
+            },
+            {
+              id: 'm12', restaurantId: 'rest_4', name: 'Blueberry Cheesecake Slice',
+              description: 'Creamy baked cheesecake topped with tangy wild blueberry compote.',
+              price: 230, rating: 4.8, veg: true, available: true, category: 'Cakes',
+              addons: [{ name: 'Whipped Cream', price: 30 }]
+            }
+          ],
+          coupons: [
+            { code: 'WELCOME20', type: 'percent', value: 20, minOrder: 200, active: true, description: '20% off on orders above ₹200' },
+            { code: 'SAVE50', type: 'flat', value: 50, minOrder: 250, active: true, description: 'Flat ₹50 off on orders above ₹250' }
+          ],
+          cart: [],
+          appliedCoupon: null,
+          deliveryAddress: '42 Park Street, Flat 4B, Near Metro Gate 2',
+          orderNotes: '',
+          paymentMethod: 'UPI',
+          orders: [
+            {
+              id: 'ORD-1001',
+              restaurantId: 'rest_1',
+              restaurantName: 'Spice Route Kitchen',
+              cuisine: 'Indian',
+              customerName: 'Aarav Sen',
+              address: '18 Lake Gardens, Block C',
+              notes: 'Less spicy please.',
+              paymentMethod: 'UPI',
+              items: [
+                { name: 'Butter Chicken Masala', portion: 'Regular', addons: ['Butter Naan (2 pcs)'], qty: 1, unitPrice: 380 }
+              ],
+              subtotal: 380,
+              gst: 19,
+              deliveryFee: 35,
+              discount: 50,
+              total: 384,
+              status: 'Delivered',
+              deliveryPartner: 'Rohan Das',
+              progress: 100,
+              createdAt: new Date(Date.now() - 86400000 * 1.4).toISOString(),
+              rating: 5,
+              review: 'Hot, rich gravy and super quick delivery!'
+            },
+            {
+              id: 'ORD-1002',
+              restaurantId: 'rest_4',
+              restaurantName: 'Velvet Crumb Bakery',
+              cuisine: 'Desserts',
+              customerName: 'Priya Roy',
+              address: '77 Salt Lake Sector V',
+              notes: 'Add a birthday note if possible.',
+              paymentMethod: 'Card',
+              items: [
+                { name: 'Belgian Chocolate Lava Cake', portion: 'Regular', addons: ['Vanilla Ice Cream Scoop'], qty: 2, unitPrice: 230 }
+              ],
+              subtotal: 460,
+              gst: 23,
+              deliveryFee: 35,
+              discount: 92,
+              total: 426,
+              status: 'Ready for Pickup',
+              deliveryPartner: null,
+              progress: 40,
+              createdAt: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
+              rating: null,
+              review: ''
+            }
+          ]
+        };
+      }
+
+      // -------------------- STATE MANAGEMENT --------------------
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {
+          console.warn('Could not load state from localStorage:', err);
+        }
+        return getInitialState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not save state:', err);
+        }
+      }
+
+      // -------------------- HELPERS --------------------
+      const STATUS_FLOW = ['Placed', 'Accepted', 'Preparing', 'Ready for Pickup', 'Out for Delivery', 'Delivered'];
+      const formatINR = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          warning: 'bg-amber-500 text-white',
+          info: 'bg-slate-900 text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2.5 animate-fade-in ${colors[type] || colors.info}`;
+        el.innerHTML = `<span class="flex-1">${message}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'Placed': return 'bg-blue-100 text-blue-700 border-blue-200';
+          case 'Accepted': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+          case 'Preparing': return 'bg-amber-100 text-amber-800 border-amber-200';
+          case 'Ready for Pickup': return 'bg-purple-100 text-purple-700 border-purple-200';
+          case 'Out for Delivery': return 'bg-orange-100 text-orange-700 border-orange-200';
+          case 'Delivered': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+          case 'Rejected':
+          case 'Cancelled': return 'bg-rose-100 text-rose-700 border-rose-200';
+          default: return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+      }
+
+      function computeCartTotals() {
+        const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+        const gst = Math.round(subtotal * 0.05);
+        const deliveryFee = subtotal > 0 ? 35 : 0;
+        let discount = 0;
+        let couponObj = null;
+
+        if (state.appliedCoupon) {
+          couponObj = state.coupons.find(c => c.code === state.appliedCoupon && c.active);
+          if (couponObj && subtotal >= couponObj.minOrder) {
+            discount = couponObj.type === 'percent'
+              ? Math.round((subtotal * couponObj.value) / 100)
+              : Math.min(couponObj.value, subtotal);
+          } else {
+            state.appliedCoupon = null;
+            couponObj = null;
+          }
+        }
+        const total = Math.max(0, subtotal + gst + deliveryFee - discount);
+        return { subtotal, gst, deliveryFee, discount, total, couponObj };
+      }
+
+      function updateOrderStatus(orderId, newStatus, extra = {}) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        order.status = newStatus;
+        Object.assign(order, extra);
+        if (newStatus === 'Out for Delivery' && !order.progress) order.progress = 65;
+        if (newStatus === 'Delivered') order.progress = 100;
+        saveState();
+        showToast(`Order ${orderId} updated to "${newStatus}"`, newStatus === 'Rejected' ? 'error' : 'success');
+        render();
+      }
+
+      function updateHeader() {
+        const totalItems = state.cart.reduce((sum, i) => sum + i.qty, 0);
+        document.getElementById('cartCountBadge').textContent = totalItems;
+        document.querySelectorAll('.role-btn').forEach(btn => {
+          const active = btn.dataset.role === state.role;
+          btn.className = `role-btn flex-1 md:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+            active
+              ? 'bg-white text-orange-600 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`;
+        });
+      }
+
+      // -------------------- CART DRAWER --------------------
+      function openCart() {
+        document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
+        renderCartDrawer();
+      }
+      function closeCart() {
+        document.getElementById('cartDrawerBackdrop').classList.add('hidden');
+      }
+
+      function renderCartDrawer() {
+        const body = document.getElementById('cartDrawerBody');
+        const footer = document.getElementById('cartDrawerFooter');
+        const restLabel = document.getElementById('cartRestName');
+
+        if (state.cart.length === 0) {
+          restLabel.textContent = 'Your cart is currently empty';
+          body.innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center py-16 text-slate-400">
+              <svg class="w-14 h-14 mb-3 stroke-slate-300" fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+              <p class="font-semibold text-slate-600">No items added yet</p>
+              <p class="text-xs mt-1">Browse restaurants and customize your favorite dishes.</p>
+            </div>
+          `;
+          footer.innerHTML = '';
+          return;
+        }
+
+        const rest = state.restaurants.find(r => r.id === state.cart[0].restaurantId);
+        restLabel.textContent = rest ? `Ordering from ${rest.name}` : 'Ready to checkout';
+        const totals = computeCartTotals();
+
+        body.innerHTML = `
+          <!-- Items -->
+          <div class="space-y-3">
+            ${state.cart.map((item, idx) => `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded-sm border ${item.veg ? 'border-emerald-600' : 'border-rose-600'} flex items-center justify-center shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full ${item.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                    </span>
+                    <h4 class="text-sm font-semibold text-slate-800 truncate">${item.name}</h4>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    ${item.portion}${item.addons.length ? ' • ' + item.addons.join(', ') : ''}
+                  </p>
+                  <p class="text-xs font-bold text-slate-900 mt-1">${formatINR(item.unitPrice * item.qty)}</p>
+                </div>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <div class="inline-flex items-center border border-orange-200 bg-orange-50 rounded-lg overflow-hidden">
+                    <button data-cart-dec="${idx}" class="px-2 py-1 text-orange-700 font-bold hover:bg-orange-100 text-xs">−</button>
+                    <span class="px-2 py-1 text-xs font-bold text-slate-800">${item.qty}</span>
+                    <button data-cart-inc="${idx}" class="px-2 py-1 text-orange-700 font-bold hover:bg-orange-100 text-xs">+</button>
+                  </div>
+                  <button data-cart-rem="${idx}" class="text-[11px] text-rose-500 hover:underline font-medium">Remove</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Coupon -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <label class="text-xs font-semibold text-slate-700 flex items-center justify-between">
+              <span>Promo Coupon</span>
+              <span class="text-[11px] text-slate-500 font-normal">Try: ${state.coupons.filter(c=>c.active).map(c=>c.code).join(', ') || 'None'}</span>
+            </label>
+            <div class="flex gap-2">
+              <input id="couponInput" type="text" placeholder="Enter coupon code" value="${state.appliedCoupon || ''}"
+                class="flex-1 uppercase px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"/>
+              <button id="applyCouponBtn" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition">Apply</button>
+            </div>
+            ${state.appliedCoupon ? `<p class="text-[11px] text-emerald-600 font-semibold">✓ Coupon ${state.appliedCoupon} applied (−${formatINR(totals.discount)})</p>` : ''}
+          </div>
+
+          <!-- Delivery Details -->
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Delivery Address</label>
+              <textarea id="cartAddressInput" rows="2" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500">${state.deliveryAddress}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Order Notes (optional)</label>
+              <input id="cartNotesInput" type="text" placeholder="e.g., Less spicy, ring bell twice" value="${state.orderNotes}"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500"/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Method</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${['UPI', 'Card', 'Net Banking', 'Wallet', 'Cash on Delivery'].map(pm => `
+                  <button type="button" data-pm="${pm}" class="pm-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold border transition text-left ${
+                    state.paymentMethod === pm
+                      ? 'border-orange-500 bg-orange-50 text-orange-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                  }">${pm}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        footer.innerHTML = `
+          <div class="space-y-1 text-xs text-slate-600">
+            <div class="flex justify-between"><span>Item Subtotal</span><span>${formatINR(totals.subtotal)}</span></div>
+            <div class="flex justify-between"><span>GST (5%)</span><span>${formatINR(totals.gst)}</span></div>
+            <div class="flex justify-between"><span>Delivery Fee</span><span>${formatINR(totals.deliveryFee)}</span></div>
+            ${totals.discount > 0 ? `<div class="flex justify-between text-emerald-600 font-semibold"><span>Coupon Discount</span><span>−${formatINR(totals.discount)}</span></div>` : ''}
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
+              <span>Grand Total</span><span>${formatINR(totals.total)}</span>
+            </div>
+          </div>
+          <button id="placeOrderBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+            Place Order &bull; ${formatINR(totals.total)}
+          </button>
+        `;
+
+        // Attach Cart Events
+        body.querySelectorAll('[data-cart-inc]').forEach(btn => {
+          btn.onclick = () => {
+            state.cart[+btn.dataset.cartInc].qty += 1;
+            saveState(); updateHeader(); renderCartDrawer();
+          };
+        });
+        body.querySelectorAll('[data-cart-dec]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = +btn.dataset.cartDec;
+            state.cart[idx].qty -= 1;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            saveState(); updateHeader(); renderCartDrawer();
+          };
+        });
+        body.querySelectorAll('[data-cart-rem]').forEach(btn => {
+          btn.onclick = () => {
+            state.cart.splice(+btn.dataset.cartRem, 1);
+            saveState(); updateHeader(); renderCartDrawer();
+          };
+        });
+        body.querySelector('#couponInput')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') document.getElementById('applyCouponBtn')?.click();
+        });
+        body.querySelector('#applyCouponBtn').onclick = () => {
+          const code = body.querySelector('#couponInput').value.trim().toUpperCase();
+          if (!code) {
+            state.appliedCoupon = null;
+            saveState(); renderCartDrawer(); return;
+          }
+          const found = state.coupons.find(c => c.code === code && c.active);
+          if (!found) {
+            showToast('Invalid or inactive coupon code.', 'error');
+            return;
+          }
+          const sub = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+          if (sub < found.minOrder) {
+            showToast(`Minimum order of ${formatINR(found.minOrder)} required for ${found.code}.`, 'warning');
+            return;
+          }
+          state.appliedCoupon = found.code;
+          saveState();
+          showToast(`Coupon ${found.code} applied!`, 'success');
+          renderCartDrawer();
+        };
+        body.querySelector('#cartAddressInput').oninput = (e) => { state.deliveryAddress = e.target.value; saveState(); };
+        body.querySelector('#cartNotesInput').oninput = (e) => { state.orderNotes = e.target.value; saveState(); };
+        body.querySelectorAll('.pm-btn').forEach(btn => {
+          btn.onclick = () => { state.paymentMethod = btn.dataset.pm; saveState(); renderCartDrawer(); };
+        });
+        footer.querySelector('#placeOrderBtn').onclick = () => {
+          if (!state.deliveryAddress.trim()) {
+            showToast('Please enter a delivery address.', 'warning');
+            return;
+          }
+          const restInfo = state.restaurants.find(r => r.id === state.cart[0].restaurantId);
+          const t = computeCartTotals();
+          const newId = 'ORD-' + (1000 + state.orders.length + 1);
+          state.orders.unshift({
+            id: newId,
+            restaurantId: restInfo.id,
+            restaurantName: restInfo.name,
+            cuisine: restInfo.cuisine,
+            customerName: 'Guest Customer',
+            address: state.deliveryAddress.trim(),
+            notes: state.orderNotes.trim(),
+            paymentMethod: state.paymentMethod,
+            items: state.cart.map(c => ({ name: c.name, portion: c.portion, addons: [...c.addons], qty: c.qty, unitPrice: c.unitPrice })),
+            subtotal: t.subtotal,
+            gst: t.gst,
+            deliveryFee: t.deliveryFee,
+            discount: t.discount,
+            total: t.total,
+            status: 'Placed',
+            deliveryPartner: null,
+            progress: 10,
+            createdAt: new Date().toISOString(),
+            rating: null,
+            review: ''
+          });
+          state.cart = [];
+          state.appliedCoupon = null;
+          state.orderNotes = '';
+          state.customerTab = 'orders';
+          saveState();
+          closeCart();
+          showToast(`Order ${newId} placed via ${state.paymentMethod}!`, 'success');
+          render();
+        };
+      }
+
+      // -------------------- DISH CUSTOMIZATION MODAL --------------------
+      function openCustomModal(dishId) {
+        const dish = state.menuItems.find(m => m.id === dishId);
+        if (!dish || !dish.available) return;
+        const backdrop = document.getElementById('customModalBackdrop');
+        const content = document.getElementById('customModalContent');
+
+        let portion = 'Regular';
+        const portionPriceAdd = { Regular: 0, Large: 80 };
+        const selectedAddons = new Set();
+
+        function renderModal() {
+          const addonsTotal = dish.addons.filter(a => selectedAddons.has(a.name)).reduce((s, a) => s + a.price, 0);
+          const unitPrice = dish.price + portionPriceAdd[portion] + addonsTotal;
+
+          content.innerHTML = `
+            <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded-sm border-2 ${dish.veg ? 'border-emerald-600' : 'border-rose-600'} flex items-center justify-center">
+                    <span class="w-2 h-2 rounded-full ${dish.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                  </span>
+                  <h3 class="text-base font-bold text-slate-900">${dish.name}</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${dish.description}</p>
+              </div>
+              <button id="closeCustomModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="px-5 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+              <!-- Portion -->
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Choose Portion</h4>
+                <div class="grid grid-cols-2 gap-2">
+                  ${['Regular', 'Large'].map(p => `
+                    <button type="button" data-portion="${p}" class="p-3 rounded-xl border text-left transition ${
+                      portion === p ? 'border-orange-500 bg-orange-50 ring-1 ring-orange-500' : 'border-slate-200 hover:border-slate-300'
+                    }">
+                      <div class="text-sm font-semibold text-slate-800">${p}</div>
+                      <div class="text-xs text-slate-500">${portionPriceAdd[p] === 0 ? 'Base price' : '+ ' + formatINR(portionPriceAdd[p])}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <!-- Add-ons -->
+              ${dish.addons && dish.addons.length ? `
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Optional Add-ons</h4>
+                  <div class="space-y-2">
+                    ${dish.addons.map(a => {
+                      const checked = selectedAddons.has(a.name);
+                      return `
+                        <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${
+                          checked ? 'border-orange-400 bg-orange-50/60' : 'border-slate-200 hover:bg-slate-50'
+                        }">
+                          <div class="flex items-center gap-2.5">
+                            <input type="checkbox" data-addon="${a.name}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-orange-500 rounded"/>
+                            <span class="text-sm font-medium text-slate-700">${a.name}</span>
+                          </div>
+                          <span class="text-xs font-semibold text-slate-600">+ ${formatINR(a.price)}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+            <div class="px-5 py-4 bg-slate-50 border-t border-slate-200">
+              <button id="confirmAddCart" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow transition active:scale-[0.98]">
+                Add to Cart &bull; ${formatINR(unitPrice)}
+              </button>
+            </div>
+          `;
+
+          content.querySelector('#closeCustomModal').onclick = () => backdrop.classList.add('hidden');
+          content.querySelectorAll('[data-portion]').forEach(btn => {
+            btn.onclick = () => { portion = btn.dataset.portion; renderModal(); };
+          });
+          content.querySelectorAll('[data-addon]').forEach(chk => {
+            chk.onchange = () => {
+              if (chk.checked) selectedAddons.add(chk.dataset.addon);
+              else selectedAddons.delete(chk.dataset.addon);
+              renderModal();
+            };
+          });
+          content.querySelector('#confirmAddCart').onclick = () => {
+            // Check single-restaurant cart rule
+            if (state.cart.length > 0 && state.cart[0].restaurantId !== dish.restaurantId) {
+              state.cart = [];
+              showToast('Started a new cart for the selected restaurant.', 'info');
+            }
+            const addonsArr = Array.from(selectedAddons);
+            const existing = state.cart.find(c =>
+              c.dishId === dish.id &&
+              c.portion === portion &&
+              JSON.stringify(c.addons) === JSON.stringify(addonsArr)
+            );
+            if (existing) {
+              existing.qty += 1;
+            } else {
+              state.cart.push({
+                dishId: dish.id,
+                restaurantId: dish.restaurantId,
+                name: dish.name,
+                veg: dish.veg,
+                portion,
+                addons: addonsArr,
+                unitPrice,
+                qty: 1
+              });
+            }
+            saveState();
+            backdrop.classList.add('hidden');
+            updateHeader();
+            showToast(`Added ${dish.name} (${portion}) to cart`, 'success');
+          };
+        }
+
+        backdrop.classList.remove('hidden');
+        renderModal();
+      }
+
+      // -------------------- VIEW 1: CUSTOMER APP --------------------
+      function renderCustomerView(root) {
+        const cuisines = ['All', ...new Set(state.restaurants.map(r => r.cuisine))];
+        const activeOrdersCount = state.orders.filter(o => !['Delivered', 'Rejected', 'Cancelled'].includes(o.status)).length;
+
+        root.innerHTML = `
+          <div class="space-y-5 animate-fade-in">
+            <!-- Sub-tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Hungry? Order fresh food now.</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Browse menus, customize dishes, pay online, and track live delivery.</p>
+              </div>
+              <div class="flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                <button id="custTabBrowse" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${state.customerTab === 'browse' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">
+                  Browse Menu
+                </button>
+                <button id="custTabOrders" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${state.customerTab === 'orders' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">
+                  <span>Live Orders</span>
+                  ${activeOrdersCount > 0 ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full ${state.customerTab === 'orders' ? 'bg-white text-orange-600' : 'bg-orange-100 text-orange-700'}">${activeOrdersCount}</span>` : ''}
+                </button>
+              </div>
+            </div>
+
+            <div id="customerSubContent"></div>
+          </div>
+        `;
+
+        root.querySelector('#custTabBrowse').onclick = () => { state.customerTab = 'browse'; saveState(); render(); };
+        root.querySelector('#custTabOrders').onclick = () => { state.customerTab = 'orders'; saveState(); render(); };
+
+        const sub = root.querySelector('#customerSubContent');
+        if (state.customerTab === 'browse') {
+          renderCustomerBrowse(sub, cuisines);
+        } else {
+          renderCustomerOrders(sub);
+        }
+      }
+
+      function renderCustomerBrowse(container, cuisines) {
+        const f = state.filters;
+        const filteredDishes = state.menuItems.filter(m => {
+          const rest = state.restaurants.find(r => r.id === m.restaurantId);
+          if (!rest) return false;
+          const matchSearch = !f.search ||
+            m.name.toLowerCase().includes(f.search.toLowerCase()) ||
+            m.description.toLowerCase().includes(f.search.toLowerCase()) ||
+            rest.name.toLowerCase().includes(f.search.toLowerCase());
+          const matchCuisine = f.cuisine === 'All' || rest.cuisine === f.cuisine;
+          const matchRating = m.rating >= f.minRating;
+          const matchPrice = m.price <= f.maxPrice;
+          return matchSearch && matchCuisine && matchRating && matchPrice;
+        });
+
+        container.innerHTML = `
+          <!-- Filters Bar -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="searchInput" type="text" placeholder="Search dishes or restaurants..." value="${f.search}"
+                class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500"/>
+            </div>
+            <select id="cuisineFilter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              ${cuisines.map(c => `<option value="${c}" ${f.cuisine === c ? 'selected' : ''}>Cuisine: ${c}</option>`).join('')}
+            </select>
+            <select id="ratingFilter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="0" ${f.minRating === 0 ? 'selected' : ''}>Rating: Any</option>
+              <option value="4.3" ${f.minRating === 4.3 ? 'selected' : ''}>Rating: 4.3+</option>
+              <option value="4.5" ${f.minRating === 4.5 ? 'selected' : ''}>Rating: 4.5+</option>
+              <option value="4.7" ${f.minRating === 4.7 ? 'selected' : ''}>Rating: 4.7+</option>
+            </select>
+            <select id="priceFilter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="1000" ${f.maxPrice === 1000 ? 'selected' : ''}>Price: Any</option>
+              <option value="200" ${f.maxPrice === 200 ? 'selected' : ''}>Price: Under ₹200</option>
+              <option value="250" ${f.maxPrice === 250 ? 'selected' : ''}>Price: Under ₹250</option>
+              <option value="300" ${f.maxPrice === 300 ? 'selected' : ''}>Price: Under ₹300</option>
+            </select>
+          </div>
+
+          <!-- Restaurant Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+            ${state.restaurants.map(r => `
+              <button data-pick-rest="${r.cuisine}" class="text-left group rounded-2xl overflow-hidden bg-white border ${f.cuisine === r.cuisine ? 'border-orange-500 ring-2 ring-orange-200' : 'border-slate-200 hover:border-orange-300'} shadow-sm transition hover:-translate-y-0.5">
+                <div class="h-20 bg-gradient-to-br ${r.accent} p-3 flex flex-col justify-between text-white">
+                  <span class="self-end px-2 py-0.5 rounded-full bg-white/25 backdrop-blur text-[10px] font-bold">★ ${r.rating}</span>
+                  <span class="text-xs font-semibold opacity-95">${r.cuisine}</span>
+                </div>
+                <div class="p-3">
+                  <h3 class="text-sm font-bold text-slate-900 truncate group-hover:text-orange-600 transition">${r.name}</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${r.deliveryTime} &bull; ${formatINR(r.costForTwo)} for two</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Dishes Grid -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-slate-900">Dishes (${filteredDishes.length})</h3>
+              ${f.cuisine !== 'All' || f.search || f.minRating > 0 || f.maxPrice < 1000 ? `<button id="clearFiltersBtn" class="text-xs font-semibold text-orange-600 hover:underline">Clear filters</button>` : ''}
+            </div>
+            ${filteredDishes.length === 0 ? `
+              <div class="bg-white border border-dashed border-slate-300 rounded-2xl py-12 text-center text-slate-500">
+                No dishes match your current filters.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${filteredDishes.map(dish => {
+                  const rest = state.restaurants.find(r => r.id === dish.restaurantId);
+                  return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3 ${!dish.available ? 'opacity-60' : ''}">
+                      <div>
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-sm border-2 ${dish.veg ? 'border-emerald-600' : 'border-rose-600'} flex items-center justify-center shrink-0">
+                              <span class="w-2 h-2 rounded-full ${dish.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                            </span>
+                            <span class="text-[11px] font-semibold text-slate-500">${rest ? rest.name : ''}</span>
+                          </div>
+                          <span class="inline-flex items-center gap-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                            ★ ${dish.rating}
+                          </span>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-900 mt-1.5">${dish.name}</h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${dish.description}</p>
+                      </div>
+                      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <div>
+                          <span class="text-base font-extrabold text-slate-900">${formatINR(dish.price)}</span>
+                          ${!dish.available ? `<span class="block text-[10px] font-bold text-rose-600">Out of stock</span>` : `<span class="block text-[10px] text-slate-400">Customizable</span>`}
+                        </div>
+                        <button data-add-dish="${dish.id}" ${!dish.available ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${
+                          dish.available
+                            ? 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm'
+                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        }">
+                          ${dish.available ? '+ Add' : 'Unavailable'}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        container.querySelector('#searchInput').oninput = (e) => {
+          state.filters.search = e.target.value;
+          saveState();
+          renderCustomerBrowse(container, cuisines);
+          const inp = container.querySelector('#searchInput');
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        };
+        container.querySelector('#cuisineFilter').onchange = (e) => { state.filters.cuisine = e.target.value; saveState(); renderCustomerBrowse(container, cuisines); };
+        container.querySelector('#ratingFilter').onchange = (e) => { state.filters.minRating = parseFloat(e.target.value); saveState(); renderCustomerBrowse(container, cuisines); };
+        container.querySelector('#priceFilter').onchange = (e) => { state.filters.maxPrice = parseInt(e.target.value, 10); saveState(); renderCustomerBrowse(container, cuisines); };
+        container.querySelector('#clearFiltersBtn')?.addEventListener('click', () => {
+          state.filters = { search: '', cuisine: 'All', minRating: 0, maxPrice: 1000 };
+          saveState(); renderCustomerBrowse(container, cuisines);
+        });
+        container.querySelectorAll('[data-pick-rest]').forEach(btn => {
+          btn.onclick = () => {
+            state.filters.cuisine = state.filters.cuisine === btn.dataset.pickRest ? 'All' : btn.dataset.pickRest;
+            saveState(); renderCustomerBrowse(container, cuisines);
+          };
+        });
+        container.querySelectorAll('[data-add-dish]').forEach(btn => {
+          btn.onclick = () => openCustomModal(btn.dataset.addDish);
+        });
+      }
+
+      function renderCustomerOrders(container) {
+        if (state.orders.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">No orders yet. Browse the menu to place your first order!</div>`;
+          return;
+        }
+
+        const timelineSteps = ['Placed', 'Accepted', 'Preparing', 'Out for Delivery', 'Delivered'];
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            ${state.orders.map(order => {
+              const isRejected = order.status === 'Rejected' || order.status === 'Cancelled';
+              const mappedStatus = order.status === 'Ready for Pickup' ? 'Preparing' : order.status;
+              const stepIdx = timelineSteps.indexOf(mappedStatus);
+              return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-base font-bold text-slate-900">${order.id}</h3>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-0.5">${order.restaurantName} &bull; ${order.paymentMethod} &bull; ${new Date(order.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-lg font-extrabold text-slate-900">${formatINR(order.total)}</div>
+                      <div class="text-[11px] text-slate-500">${order.items.reduce((s,i)=>s+i.qty,0)} item(s)</div>
+                    </div>
+                  </div>
+
+                  <!-- Live Status Timeline -->
+                  ${isRejected ? `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-700 font-medium">
+                      This order was ${order.status.toLowerCase()}. ${order.paymentMethod !== 'Cash on Delivery' ? `A full refund of ${formatINR(order.total)} has been initiated to your ${order.paymentMethod}.` : 'No amount was charged.'}
+                    </div>
+                  ` : `
+                    <div class="pt-1">
+                      <div class="grid grid-cols-5 gap-1">
+                        ${timelineSteps.map((s, i) => {
+                          const done = i <= stepIdx;
+                          return `
+                            <div class="text-center">
+                              <div class="h-1.5 rounded-full mb-1.5 ${done ? 'bg-orange-500' : 'bg-slate-200'}"></div>
+                              <span class="text-[10px] sm:text-xs font-semibold ${done ? 'text-orange-600' : 'text-slate-400'}">${s}</span>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                      ${order.status === 'Out for Delivery' ? `
+                        <div class="mt-3 bg-orange-50 border border-orange-200 rounded-xl p-3">
+                          <div class="flex items-center justify-between text-xs font-semibold text-orange-800 mb-1.5">
+                            <span class="animate-pulse-soft">🛵 ${order.deliveryPartner || 'Delivery Partner'} is on the way!</span>
+                            <span>${order.progress || 70}%</span>
+                          </div>
+                          <div class="w-full h-2 bg-orange-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-orange-500 rounded-full transition-all duration-500" style="width:${order.progress || 70}%"></div>
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `}
+
+                  <!-- Items Summary -->
+                  <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+                    ${order.items.map(i => `
+                      <div class="flex justify-between">
+                        <span><strong>${i.qty}×</strong> ${i.name} (${i.portion})${i.addons?.length ? ' + ' + i.addons.join(', ') : ''}</span>
+                        <span class="font-semibold text-slate-800">${formatINR(i.unitPrice * i.qty)}</span>
+                      </div>
+                    `).join('')}
+                    ${order.notes ? `<p class="pt-1 text-[11px] italic text-slate-500">Note: "${order.notes}"</p>` : ''}
+                  </div>
+
+                  <!-- Review Form for Delivered Orders -->
+                  ${order.status === 'Delivered' ? `
+                    <div class="border-t border-slate-100 pt-3">
+                      ${order.rating ? `
+                        <div class="flex items-center gap-2 text-xs text-slate-700">
+                          <span class="text-amber-500 font-bold text-sm">${'★'.repeat(order.rating)}${'☆'.repeat(5-order.rating)}</span>
+                          <span class="italic">"${order.review || 'Great experience!'}"</span>
+                        </div>
+                      ` : `
+                        <form data-review-form="${order.id}" class="flex flex-col sm:flex-row gap-2">
+                          <select name="rating" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <option value="5">★★★★★ (5)</option>
+                            <option value="4">★★★★☆ (4)</option>
+                            <option value="3">★★★☆☆ (3)</option>
+                            <option value="2">★★☆☆☆ (2)</option>
+                            <option value="1">★☆☆☆☆ (1)</option>
+                          </select>
+                          <input name="review" type="text" placeholder="Share feedback on food & delivery..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                          <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl">Submit Review</button>
+                        </form>
+                      `}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        container.querySelectorAll('[data-review-form]').forEach(form => {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const order = state.orders.find(o => o.id === form.dataset.reviewForm);
+            if (!order) return;
+            order.rating = parseInt(form.rating.value, 10);
+            order.review = form.review.value.trim() || 'Tasty food and timely delivery!';
+            saveState();
+            showToast(`Thank you for rating ${order.id}!`, 'success');
+            render();
+          };
+        });
+      }
+
+      // -------------------- VIEW 2: RESTAURANT PANEL --------------------
+      function renderRestaurantView(root) {
+        const pendingCount = state.orders.filter(o => o.status === 'Placed').length;
+        root.innerHTML = `
+          <div class="space-y-5 animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Restaurant Partner Panel</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Accept incoming orders, update kitchen prep status, and manage menu items.</p>
+              </div>
+              <div class="flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                <button id="restTabOrders" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${state.restaurantTab === 'orders' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">
+                  <span>Order Queue</span>
+                  ${pendingCount > 0 ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full ${state.restaurantTab === 'orders' ? 'bg-white text-orange-600' : 'bg-rose-100 text-rose-700'}">${pendingCount}</span>` : ''}
+                </button>
+                <button id="restTabMenu" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${state.restaurantTab === 'menu' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">
+                  Menu Management
+                </button>
+              </div>
+            </div>
+            <div id="restaurantSubContent"></div>
+          </div>
+        `;
+
+        root.querySelector('#restTabOrders').onclick = () => { state.restaurantTab = 'orders'; saveState(); render(); };
+        root.querySelector('#restTabMenu').onclick = () => { state.restaurantTab = 'menu'; saveState(); render(); };
+
+        const sub = root.querySelector('#restaurantSubContent');
+        if (state.restaurantTab === 'orders') {
+          sub.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${state.orders.map(order => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-sm font-bold text-slate-900">${order.id}</span>
+                        <span class="text-xs text-slate-500 ml-1">&bull; ${order.restaurantName}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                    </div>
+                    <div class="mt-2.5 space-y-1 text-xs text-slate-700 bg-slate-50 rounded-xl p-3">
+                      ${order.items.map(i => `<div><strong>${i.qty}×</strong> ${i.name} (${i.portion})${i.addons?.length ? ' + ' + i.addons.join(', ') : ''}</div>`).join('')}
+                      ${order.notes ? `<div class="text-amber-700 italic pt-1">Note: ${order.notes}</div>` : ''}
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                      <span>${order.customerName} &bull; ${order.paymentMethod}</span>
+                      <span class="font-bold text-slate-900">${formatINR(order.total)}</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    ${order.status === 'Placed' ? `
+                      <button data-act-order="${order.id}" data-next="Accepted" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Accept Order</button>
+                      <button data-act-order="${order.id}" data-next="Rejected" class="flex-1 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">Reject</button>
+                    ` : ''}
+                    ${order.status === 'Accepted' ? `
+                      <button data-act-order="${order.id}" data-next="Preparing" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Start Preparing</button>
+                    ` : ''}
+                    ${order.status === 'Preparing' ? `
+                      <button data-act-order="${order.id}" data-next="Ready for Pickup" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">Mark Ready for Pickup</button>
+                    ` : ''}
+                    ${['Ready for Pickup', 'Out for Delivery', 'Delivered', 'Rejected'].includes(order.status) ? `
+                      <span class="text-xs text-slate-400 font-medium">No kitchen actions pending.</span>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          sub.querySelectorAll('[data-act-order]').forEach(btn => {
+            btn.onclick = () => updateOrderStatus(btn.dataset.actOrder, btn.dataset.next);
+          });
+        } else {
+          // Menu Management
+          sub.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- Add New Dish Form -->
+              <form id="addDishForm" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 h-fit">
+                <h3 class="text-base font-bold text-slate-900">Add New Dish</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Restaurant</label>
+                  <select name="restaurantId" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                    ${state.restaurants.map(r => `<option value="${r.id}">${r.name} (${r.cuisine})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dish Name</label>
+                  <input name="name" required type="text" placeholder="e.g., Paneer Butter Masala" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+                  <textarea name="description" rows="2" required placeholder="Short appetizing description..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Price (₹)</label>
+                    <input name="price" required type="number" min="20" value="220" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+                    <select name="veg" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                      <option value="true">Veg</option>
+                      <option value="false">Non-Veg</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-sm transition">+ Add to Menu</button>
+              </form>
+
+              <!-- Menu Items List -->
+              <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-900">All Menu Items (${state.menuItems.length})</div>
+                <div class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                  ${state.menuItems.map(item => {
+                    const rest = state.restaurants.find(r => r.id === item.restaurantId);
+                    return `
+                      <div class="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded-sm border ${item.veg ? 'border-emerald-600' : 'border-rose-600'} flex items-center justify-center shrink-0">
+                              <span class="w-1.5 h-1.5 rounded-full ${item.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                            </span>
+                            <span class="text-sm font-semibold text-slate-900 truncate">${item.name}</span>
+                          </div>
+                          <p class="text-[11px] text-slate-500">${rest ? rest.name : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
+                            <span class="px-2 text-xs text-slate-500">₹</span>
+                            <input type="number" min="10" value="${item.price}" data-edit-price="${item.id}" class="w-16 py-1 pr-2 text-xs font-bold focus:outline-none"/>
+                          </div>
+                          <button data-toggle-avail="${item.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${
+                            item.available ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                          }">
+                            ${item.available ? 'In Stock' : 'Out of Stock'}
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+          sub.querySelector('#addDishForm').onsubmit = (e) => {
+            e.preventDefault();
+            const fd = e.target;
+            state.menuItems.unshift({
+              id: 'm_' + Date.now(),
+              restaurantId: fd.restaurantId.value,
+              name: fd.name.value.trim(),
+              description: fd.description.value.trim(),
+              price: parseInt(fd.price.value, 10) || 199,
+              rating: 4.5,
+              veg: fd.veg.value === 'true',
+              available: true,
+              category: 'Chef Special',
+              addons: [{ name: 'Extra Sauce', price: 25 }]
+            });
+            saveState();
+            showToast(`Added "${fd.name.value.trim()}" to the menu!`, 'success');
+            render();
+          };
+          sub.querySelectorAll('[data-toggle-avail]').forEach(btn => {
+            btn.onclick = () => {
+              const item = state.menuItems.find(m => m.id === btn.dataset.toggleAvail);
+              if (!item) return;
+              item.available = !item.available;
+              saveState();
+              showToast(`${item.name} marked as ${item.available ? 'In Stock' : 'Out of Stock'}`);
+              render();
+            };
+          });
+          sub.querySelectorAll('[data-edit-price]').forEach(inp => {
+            inp.onchange = () => {
+              const item = state.menuItems.find(m => m.id === inp.dataset.editPrice);
+              if (!item) return;
+              item.price = Math.max(10, parseInt(inp.value, 10) || item.price);
+              saveState();
+              showToast(`Updated price for ${item.name} to ${formatINR(item.price)}`, 'success');
+            };
+          });
+        }
+      }
+
+      // -------------------- VIEW 3: DELIVERY PARTNER --------------------
+      function renderDeliveryView(root) {
+        const readyOrders = state.orders.filter(o => o.status === 'Ready for Pickup');
+        const activeOrders = state.orders.filter(o => o.status === 'Out for Delivery');
+        const completedOrders = state.orders.filter(o => o.status === 'Delivered');
+
+        root.innerHTML = `
+          <div class="space-y-6 animate-fade-in">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Delivery Partner Interface</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Pick up ready orders, update live route progress, and complete deliveries.</p>
+            </div>
+
+            <!-- Ready for Pickup -->
+            <section class="space-y-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-purple-700">Available for Pickup (${readyOrders.length})</h3>
+              ${readyOrders.length === 0 ? `
+                <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">
+                  No orders ready for pickup right now. Accept & prepare an order in the <strong>Restaurant</strong> tab.
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${readyOrders.map(o => `
+                    <div class="bg-white border border-purple-200 rounded-2xl p-4 shadow-sm space-y-3">
+                      <div class="flex justify-between items-start">
+                        <div>
+                          <div class="font-bold text-slate-900 text-sm">${o.id} &bull; ${o.restaurantName}</div>
+                          <div class="text-xs text-slate-500 mt-0.5">Drop-off: ${o.address}</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">Ready</span>
+                      </div>
+                      <button data-accept-del="${o.id}" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
+                        Accept & Start Delivery
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </section>
+
+            <!-- Active Deliveries -->
+            <section class="space-y-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-orange-600">Active Deliveries (${activeOrders.length})</h3>
+              ${activeOrders.length === 0 ? `
+                <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">
+                  No active deliveries in transit.
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${activeOrders.map(o => `
+                    <div class="bg-white border border-orange-200 rounded-2xl p-4 shadow-sm space-y-3">
+                      <div class="flex justify-between items-start">
+                        <div>
+                          <div class="font-bold text-slate-900 text-sm">${o.id} &bull; ${o.customerName}</div>
+                          <div class="text-xs text-slate-500 mt-0.5">${o.address}</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-700">In Transit</span>
+                      </div>
+                      <!-- Simulated Map / Progress Bar -->
+                      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-600">
+                          <span>Restaurant</span>
+                          <span>Customer Door</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-orange-400 to-emerald-500 rounded-full transition-all duration-300" style="width:${o.progress || 65}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] text-slate-500">
+                          <span>Progress: <strong class="text-slate-800">${o.progress || 65}%</strong></span>
+                          <button data-advance-prog="${o.id}" class="text-orange-600 font-bold hover:underline">+ Advance Route</button>
+                        </div>
+                      </div>
+                      <button data-mark-delivered="${o.id}" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                        Mark as Delivered
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </section>
+
+            <!-- Completed -->
+            <section class="space-y-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700">Completed Deliveries (${completedOrders.length})</h3>
+              <div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden">
+                ${completedOrders.map(o => `
+                  <div class="px-4 py-3 flex items-center justify-between text-xs">
+                    <div>
+                      <span class="font-bold text-slate-900">${o.id}</span>
+                      <span class="text-slate-500 ml-1">${o.restaurantName} &rarr; ${o.address}</span>
+                    </div>
+                    <span class="font-semibold text-emerald-600">Delivered ✓</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-accept-del]').forEach(btn => {
+          btn.onclick = () => updateOrderStatus(btn.dataset.acceptDel, 'Out for Delivery', { deliveryPartner: 'Vikram Singh', progress: 60 });
+        });
+        root.querySelectorAll('[data-advance-prog]').forEach(btn => {
+          btn.onclick = () => {
+            const o = state.orders.find(x => x.id === btn.dataset.advanceProg);
+            if (!o) return;
+            o.progress = Math.min(95, (o.progress || 60) + 15);
+            saveState();
+            showToast(`Updated live location for ${o.id} (${o.progress}%)`);
+            render();
+          };
+        });
+        root.querySelectorAll('[data-mark-delivered]').forEach(btn => {
+          btn.onclick = () => updateOrderStatus(btn.dataset.markDelivered, 'Delivered', { progress: 100 });
+        });
+      }
+
+      // -------------------- VIEW 4: ADMIN DASHBOARD --------------------
+      function renderAdminView(root) {
+        const validOrders = state.orders.filter(o => o.status !== 'Rejected' && o.status !== 'Cancelled');
+        const grossRevenue = validOrders.reduce((s, o) => s + o.total, 0);
+        const ratedOrders = state.orders.filter(o => o.rating);
+        const avgRating = ratedOrders.length
+          ? (ratedOrders.reduce((s, o) => s + o.rating, 0) / ratedOrders.length).toFixed(1)
+          : '4.6';
+
+        // Sales by cuisine
+        const salesByCuisine = {};
+        state.restaurants.forEach(r => { salesByCuisine[r.cuisine] = 0; });
+        validOrders.forEach(o => {
+          salesByCuisine[o.cuisine] = (salesByCuisine[o.cuisine] || 0) + o.total;
+        });
+        const cuisineEntries = Object.entries(salesByCuisine);
+        const maxSale = Math.max(100, ...cuisineEntries.map(([, v]) => v));
+
+        root.innerHTML = `
+          <div class="space-y-6 animate-fade-in">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Admin Dashboard</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Real-time platform analytics, order monitoring, and live promo coupon management.</p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Total Orders</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.orders.length}</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Gross Revenue</p>
+                <p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatINR(grossRevenue)}</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Active Restaurants</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.restaurants.length}</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Average Rating</p>
+                <p class="text-2xl font-extrabold text-amber-500 mt-1">★ ${avgRating}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- SVG Bar Chart -->
+              <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 mb-4">Sales by Cuisine</h3>
+                <div class="w-full overflow-x-auto">
+                  <svg viewBox="0 0 500 220" class="w-full h-52">
+                    ${cuisineEntries.map(([cuisine, val], idx) => {
+                      const barW = 70;
+                      const gap = 42;
+                      const x = 45 + idx * (barW + gap);
+                      const barH = Math.max(6, Math.round((val / maxSale) * 145));
+                      const y = 175 - barH;
+                      const colors = ['#f97316', '#f43f5e', '#f59e0b', '#ec4899'];
+                      return `
+                        <g>
+                          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="10" fill="${colors[idx % colors.length]}"/>
+                          <text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${formatINR(val)}</text>
+                          <text x="${x + barW / 2}" y="198" text-anchor="middle" font-size="12" font-weight="600" fill="#64748b">${cuisine}</text>
+                        </g>
+                      `;
+                    }).join('')}
+                    <line x1="25" y1="175" x2="480" y2="175" stroke="#e2e8f0" stroke-width="2"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Promo Coupon Manager -->
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+                <h3 class="text-sm font-bold text-slate-900">Promo Coupon Manager</h3>
+                <form id="addCouponForm" class="space-y-2.5">
+                  <input name="code" required type="text" placeholder="Code (e.g., FEAST100)" class="w-full uppercase px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select name="type" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                      <option value="flat">Flat (₹)</option>
+                      <option value="percent">Percent (%)</option>
+                    </select>
+                    <input name="value" required type="number" min="1" value="50" placeholder="Value" class="px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                  </div>
+                  <input name="minOrder" required type="number" min="0" value="200" placeholder="Min order (₹)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"/>
+                  <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ Create Coupon</button>
+                </form>
+                <div class="divide-y divide-slate-100 border-t border-slate-100 pt-2">
+                  ${state.coupons.map(c => `
+                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span class="font-bold text-slate-900">${c.code}</span>
+                        <span class="text-slate-500 block text-[11px]">${c.type === 'percent' ? c.value + '% off' : formatINR(c.value) + ' off'} &bull; Min ${formatINR(c.minOrder)}</span>
+                      </div>
+                      <button data-toggle-coupon="${c.code}" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${c.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                        ${c.active ? 'Active' : 'Paused'}
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Monitoring Table -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-900">Order Monitoring Table</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+                    <tr>
+                      <th class="px-4 py-2.5">Order ID</th>
+                      <th class="px-4 py-2.5">Restaurant</th>
+                      <th class="px-4 py-2.5">Customer</th>
+                      <th class="px-4 py-2.5">Payment</th>
+                      <th class="px-4 py-2.5">Total</th>
+                      <th class="px-4 py-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${state.orders.map(o => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${o.id}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${o.restaurantName}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${o.customerName}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${o.paymentMethod}</td>
+                        <td class="px-4 py-3 font-semibold whitespace-nowrap">${formatINR(o.total)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(o.status)}">${o.status}</span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        root.querySelector('#addCouponForm').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = e.target;
+          const code = fd.code.value.trim().toUpperCase();
+          if (state.coupons.some(c => c.code === code)) {
+            showToast('Coupon code already exists!', 'warning');
+            return;
+          }
+          state.coupons.push({
+            code,
+            type: fd.type.value,
+            value: parseInt(fd.value.value, 10) || 50,
+            minOrder: parseInt(fd.minOrder.value, 10) || 0,
+            active: true
+          });
+          saveState();
+          showToast(`Coupon ${code} is now live in the Customer cart!`, 'success');
+          render();
+        };
+
+        root.querySelectorAll('[data-toggle-coupon]').forEach(btn => {
+          btn.onclick = () => {
+            const c = state.coupons.find(x => x.code === btn.dataset.toggleCoupon);
+            if (!c) return;
+            c.active = !c.active;
+            saveState();
+            showToast(`Coupon ${c.code} ${c.active ? 'activated' : 'paused'}.`);
+            render();
+          };
+        });
+      }
+
+      // -------------------- MAIN RENDER LOOP --------------------
+      function render() {
+        updateHeader();
+        const root = document.getElementById('appRoot');
+        switch (state.role) {
+          case 'customer': renderCustomerView(root); break;
+          case 'restaurant': renderRestaurantView(root); break;
+          case 'delivery': renderDeliveryView(root); break;
+          case 'admin': renderAdminView(root); break;
+          default: renderCustomerView(root);
+        }
+      }
+
+      // -------------------- GLOBAL LISTENERS --------------------
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.role = btn.dataset.role;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('cartToggleBtn').addEventListener('click', openCart);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+      document.getElementById('cartDrawerBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'cartDrawerBackdrop') closeCart();
+      });
+      document.getElementById('customModalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'customModalBackdrop') e.target.classList.add('hidden');
+      });
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getInitialState();
+        saveState();
+        showToast('Demo data reset to defaults.', 'info');
+        render();
+      });
+
+      // Boot app
+      render();
+    })();
+  </script>
+</body>
+</html>
